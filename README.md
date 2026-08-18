@@ -73,9 +73,11 @@ The real number, **(603) 508-2500**, is now live on every page: display text, `t
 and the JSON-LD `telephone` field. (The tow form's phone field shows `(603) 555-0123` as its
 example placeholder on purpose — that's the customer's own number field, not ours.)
 
-### 2. Email — `dispatch@northstartowing.com`
+### 2. Email — `dispatch@northstartowingnh.com`
 
-Same treatment. It's a plausible guess, not a real mailbox.
+Not a real mailbox yet. Once the domain is purchased on Porkbun, set up their **free email
+forwarding** (Domain → Email Forwarding) so this address forwards to Luke's real inbox —
+then the address on the site becomes real without changing anything.
 
 ### 3. Facebook & Instagram links
 
@@ -193,9 +195,11 @@ pages with looping motion) lets anyone pause the ambient animation.
 
 ## Going live (when you're ready)
 
-1. **Buy the domain** — `northstartowing.com` if it's free. ~$12/yr at Cloudflare or Namecheap.
-   Every canonical URL and the sitemap already assume that domain; if you pick a different one,
-   find and replace `https://northstartowing.com` across the `.html` files and `sitemap.xml`.
+1. **Buy the domain** — **northstartowingnh.com** on Porkbun (checked available 2026-08-18;
+   northstartowing.com and .net are taken by other companies). Turn on auto-renew and the free
+   WHOIS privacy. Every canonical URL, the sitemap, and the email address on the site already
+   assume this domain; if a different name ends up being purchased, find and replace
+   `northstartowingnh.com` across the `.html` files, `sitemap.xml`, and `robots.txt`.
 2. **Host it** — Cloudflare Pages or Netlify, both free for a site this size. Drag the folder in,
    or connect a GitHub repo for automatic deploys on every change.
 3. **Google Business Profile** — for a local towing company this matters more than the website

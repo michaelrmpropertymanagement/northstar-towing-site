@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://northstartowing.com/sitemap.xml
+Sitemap: https://northstartowingnh.com/sitemap.xml
