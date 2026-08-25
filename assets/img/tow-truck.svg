@@ -6,8 +6,10 @@
     @keyframes nst-spin { to { transform: rotate(360deg); } }
     @keyframes nst-beacon { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
     @keyframes nst-bob { from { transform: translateY(0); } to { transform: translateY(-2.5px); } }
+    .t-driver { animation: nst-driversway 2.1s ease-in-out infinite alternate; transform-origin: 50% 100%; transform-box: fill-box; }
+    @keyframes nst-driversway { from { transform: translateY(0); } to { transform: translateY(-1.3px); } }
     @media (prefers-reduced-motion: reduce) {
-      .wheel-spin, .beacon, .bob { animation: none; }
+      .wheel-spin, .beacon, .bob, .t-driver { animation: none; }
     }
   </style>
 
@@ -36,6 +38,13 @@
     <path d="M402 189 L402 118 Q402 110 410 110 L496 110 Q508 110 514 120 L538 152 L592 158 Q606 160 606 172 L606 189 Z" fill="#16294D"/>
     <!-- windshield + side window -->
     <path d="M414 120 L490 120 L508 146 L414 146 Z" fill="#C9D6EA"/>
+    <g class="t-driver">
+      <path d="M419 146 L419 143.5 Q419 137 426 136 L440 136 Q447 137 447 143.5 L447 146 Z" fill="#1E3763"/>
+      <rect x="424" y="141.6" width="18" height="2.2" rx="1.1" fill="#C8102E" opacity=".9"/>
+      <circle cx="433" cy="129" r="7" fill="#E2AF80"/>
+      <path d="M426 127.5 Q426 120.5 433 120.5 Q440 120.5 440 127.5 Z" fill="#10203F"/>
+      <rect x="438.5" y="125.6" width="6.5" height="2.4" rx="1.2" fill="#10203F"/>
+    </g>
     <rect x="452" y="120" width="4" height="26" fill="#16294D"/>
     <!-- door seam + handle -->
     <rect x="466" y="150" width="2.5" height="36" fill="#0F1B33" opacity=".85"/>

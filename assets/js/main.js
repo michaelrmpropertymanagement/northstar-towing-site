@@ -135,6 +135,37 @@
   }
 
   /* ----------------------------------------------------------------------
+     Parallax — decorative [data-parallax] wrappers drift slightly on scroll.
+     Transform-only, rAF-throttled, off on phones/reduced-motion/paused.
+     ---------------------------------------------------------------------- */
+  var plxEls = Array.prototype.slice.call(document.querySelectorAll('[data-parallax]'));
+  if (plxEls.length && !REDUCED) {
+    var plxTicking = false;
+    var plxUpdate = function () {
+      plxTicking = false;
+      // Width checked per-frame, not at init — handles rotation and resizes
+      if (window.innerWidth <= 700) return;
+      if (document.body.classList.contains('motion-paused')) return;
+      var vh = window.innerHeight;
+      plxEls.forEach(function (el) {
+        var host = el.parentElement;
+        if (!host) return;
+        var r = host.getBoundingClientRect();
+        if (r.bottom < -100 || r.top > vh + 100) return;
+        var offset = (r.top + r.height / 2 - vh / 2);
+        var speed = parseFloat(el.getAttribute('data-parallax')) || 0.1;
+        el.style.transform = 'translate3d(0,' + (offset * speed).toFixed(1) + 'px,0)';
+      });
+    };
+    var plxOnScroll = function () {
+      if (!plxTicking) { plxTicking = true; requestAnimationFrame(plxUpdate); }
+    };
+    window.addEventListener('scroll', plxOnScroll, { passive: true });
+    window.addEventListener('resize', plxOnScroll, { passive: true });
+    plxUpdate();
+  }
+
+  /* ----------------------------------------------------------------------
      Animated counters — [data-count] elements count up when visible
      ---------------------------------------------------------------------- */
   var counters = document.querySelectorAll('[data-count]');

@@ -211,7 +211,7 @@ p { text-wrap: pretty; }
 .header.is-scrolled { --hh: 62px; }
 .header__inner {
   height: var(--hh);
-  display: flex; align-items: center; gap: 26px;
+  display: flex; align-items: center; gap: 18px;
   transition: height .3s var(--ease);
 }
 .header__logo { display: flex; align-items: center; flex: none; text-decoration: none; }
@@ -220,7 +220,7 @@ p { text-wrap: pretty; }
 .nav { margin-left: auto; display: flex; align-items: center; gap: 4px; }
 .nav a {
   font-size: .84rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
-  color: #C6D2E6; text-decoration: none; padding: 10px 13px; border-radius: 6px;
+  color: #C6D2E6; text-decoration: none; padding: 10px 10px; border-radius: 6px;
   transition: color .15s, background-color .15s;
   white-space: nowrap;
 }
@@ -1252,6 +1252,91 @@ body.motion-paused .t-bob,
 body.motion-paused .review-progress span,
 body.motion-paused .hero__badge .dot::after {
   animation-play-state: paused !important;
+}
+
+/* ==========================================================================
+   MOTION LAYER 2 — driver, flag, parallax, town lists, page-hero entrances
+   ========================================================================== */
+
+/* ---------- Interior page hero entrance (pure CSS, runs once on load) ---------- */
+.js .pagehero .breadcrumb { animation: rise .7s var(--ease-out-expo) both; }
+.js .pagehero h1 { animation: rise .8s var(--ease-out-expo) .07s both; }
+.js .pagehero .wrap > p { animation: rise .8s var(--ease-out-expo) .16s both; }
+
+/* ---------- American flag in the header ---------- */
+.header__flag { flex: none; display: inline-flex; }
+.header__flag svg {
+  width: 34px; height: auto; display: block;
+  animation: flagwave 5s ease-in-out infinite;
+  transform-origin: left center;
+}
+@keyframes flagwave {
+  0%, 100% { transform: rotate(0deg) skewY(0deg); }
+  30%      { transform: rotate(1.3deg) skewY(1.7deg); }
+  70%      { transform: rotate(-0.9deg) skewY(-1.2deg); }
+}
+@media (max-width: 420px) { .header__flag svg { width: 28px; } }
+
+/* ---------- Truck driver (sways gently, independent of the body bob) ---------- */
+.t-driver {
+  animation: driversway 2.1s ease-in-out infinite alternate;
+  transform-origin: 50% 100%; transform-box: fill-box;
+}
+@keyframes driversway { from { transform: translateY(0); } to { transform: translateY(-1.3px); } }
+
+/* ---------- Parallax wrappers (JS drives transform; decorative only) ---------- */
+.plx { position: absolute; inset: 0; pointer-events: none; will-change: transform; }
+.plx .bigstar { position: absolute; }
+
+/* ---------- Town / city lists (service area) ---------- */
+.towns-block { margin-top: 44px; }
+.towns-block:first-of-type { margin-top: 0; }
+.towns-block h3 {
+  display: flex; align-items: center; gap: 10px;
+  text-transform: uppercase; letter-spacing: .03em; margin-bottom: 8px;
+}
+.towns-block h3 svg { color: var(--red-500); flex: none; }
+.towns-block > p { color: var(--gray-600); max-width: 780px; margin-bottom: 22px; }
+.town-list {
+  list-style: none; padding: 0; margin: 0;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 16px;
+}
+.town-list li {
+  display: flex; align-items: center; gap: 9px;
+  font-size: .94rem; font-weight: 500; color: var(--gray-800);
+  background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: 8px;
+  padding: 10px 13px;
+  transition: transform .18s var(--ease), border-color .18s, background-color .18s, box-shadow .18s;
+}
+.town-list li:hover {
+  transform: translateX(4px);
+  background: #fff; border-color: #C3CCDA; box-shadow: var(--shadow-sm);
+}
+.town-list svg { color: var(--red-500); flex: none; }
+.towns-note {
+  margin-top: 30px; text-align: center; color: var(--gray-600);
+  font-size: 1.02rem;
+}
+@media (max-width: 1000px) { .town-list { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 720px)  { .town-list { grid-template-columns: repeat(2, 1fr); } }
+
+/* ---------- Small motion polish ---------- */
+.state-list li { transition: transform .2s var(--ease), box-shadow .2s var(--ease); }
+.state-list li:hover { transform: translateX(4px); box-shadow: var(--shadow-sm); }
+.values--3 { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 900px) { .values--3 { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .values--3 { grid-template-columns: 1fr; } }
+
+/* ---------- Pause & reduced-motion coverage for layer 2 ---------- */
+body.motion-paused .header__flag svg,
+body.motion-paused .t-driver,
+body.motion-paused .plx { animation-play-state: paused !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .header__flag svg, .t-driver { animation: none !important; }
+  .js .pagehero .breadcrumb, .js .pagehero h1, .js .pagehero .wrap > p { animation: none; }
+  .town-list li:hover, .state-list li:hover { transform: none; }
+  .plx { transform: none !important; }
 }
 
 /* ---------- Print ---------- */
