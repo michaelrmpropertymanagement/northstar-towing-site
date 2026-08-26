@@ -1320,6 +1320,17 @@ body.motion-paused .hero__badge .dot::after {
 @media (max-width: 1000px) { .town-list { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 720px)  { .town-list { grid-template-columns: repeat(2, 1fr); } }
 
+/* ---------- Badge-style media box (24/7 emblem on the services page) ---------- */
+.svc__media--badge {
+  background: linear-gradient(140deg, var(--gray-50), var(--gray-100));
+  display: grid; place-items: center;
+}
+.svc__media--badge img {
+  width: 58%; height: auto; object-fit: contain;
+  transition: transform .4s var(--ease-spring);
+}
+.svc__media--badge:hover img { transform: scale(1.04) rotate(-2deg); }
+
 /* ---------- Small motion polish ---------- */
 .state-list li { transition: transform .2s var(--ease), box-shadow .2s var(--ease); }
 .state-list li:hover { transform: translateX(4px); box-shadow: var(--shadow-sm); }
