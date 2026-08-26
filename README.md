@@ -135,6 +135,13 @@ A few phrases on the site are standard positioning that Luke needs to be able to
 
 ### 7. Truck photos
 
+**Update:** the services page now has photos in every section (badge + 7 photos, added from
+the "Photos to use for the website Service page in order" folder). Several look like generic
+stock imagery — confirm Luke has the rights/licenses to use them commercially before treating
+them as permanent, and swap in real NorthStar shots as they're taken. The spots still waiting
+on REAL NorthStar truck photos: the homepage hero background, the homepage about teaser, and
+the About page scene.
+
 Every dark diagonal-striped box is a photo slot waiting for a real image. The Website Description
 was emphatic about using real photos of the trucks, Luke and Gianni rather than stock — that's
 the single biggest visual upgrade left.
