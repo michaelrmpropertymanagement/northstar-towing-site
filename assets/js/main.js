@@ -166,6 +166,59 @@
   }
 
   /* ----------------------------------------------------------------------
+     Scroll-driven tow truck — the truck drives across its road band in step
+     with the page scroll, and the wheels turn at a rate matched to the
+     distance actually travelled (so it never looks like it's skidding).
+     ---------------------------------------------------------------------- */
+  var roads = Array.prototype.slice.call(document.querySelectorAll('.road--scroll'));
+  if (roads.length && !REDUCED) {
+    var roadTicking = false;
+
+    var roadUpdate = function () {
+      roadTicking = false;
+      if (document.body.classList.contains('motion-paused')) return;
+      var vh = window.innerHeight;
+
+      roads.forEach(function (road) {
+        var truck = road.querySelector('.road__truck');
+        if (!truck) return;
+
+        var r = road.getBoundingClientRect();
+        if (r.bottom < -200 || r.top > vh + 200) return;
+
+        // 0 when the band first enters from below, 1 once it has fully passed
+        var progress = (vh - r.top) / (vh + r.height);
+        progress = Math.max(0, Math.min(1, progress));
+
+        // NB: offsetWidth is undefined on SVG elements — measure the box instead
+        var truckW = truck.getBoundingClientRect().width;
+        if (!truckW) return;
+
+        var travel = road.clientWidth + truckW;
+        var x = -truckW + progress * travel;
+        truck.style.transform = 'translate3d(' + x.toFixed(1) + 'px,0,0)';
+
+        // Wheel rotation from real distance: deg = px / circumference * 360.
+        // Wheel radius is 33 units in a 660-unit viewBox.
+        var scale = truckW / 660;
+        var circumference = 2 * Math.PI * 33 * scale;
+        var deg = (x / circumference) * 360;
+        var wheels = truck.querySelectorAll('.t-wheel');
+        for (var i = 0; i < wheels.length; i++) {
+          wheels[i].style.transform = 'rotate(' + deg.toFixed(1) + 'deg)';
+        }
+      });
+    };
+
+    var roadOnScroll = function () {
+      if (!roadTicking) { roadTicking = true; requestAnimationFrame(roadUpdate); }
+    };
+    window.addEventListener('scroll', roadOnScroll, { passive: true });
+    window.addEventListener('resize', roadOnScroll, { passive: true });
+    roadUpdate();
+  }
+
+  /* ----------------------------------------------------------------------
      Animated counters — [data-count] elements count up when visible
      ---------------------------------------------------------------------- */
   var counters = document.querySelectorAll('[data-count]');
@@ -321,189 +374,28 @@
     start();
   }
 
+
   /* ----------------------------------------------------------------------
      Tow request form
+
+     No backend: the form validates, formats the details into a short
+     message, and hands it to the visitor's own messaging app addressed to
+     dispatch (603-508-2500), with email and clipboard as fallbacks.
+     The customer taps send — nothing is transmitted from this page.
      ---------------------------------------------------------------------- */
   var form = document.getElementById('tow-form');
   if (!form) return;
 
-  /* --- "Use my location" helper: drops a GPS pin into the pickup field --- */
-  var geoBtn = document.getElementById('use-location');
-  var pickupField = document.getElementById('pickup');
-  if (geoBtn && pickupField) {
-    if (!('geolocation' in navigator)) {
-      geoBtn.hidden = true;
-    } else {
-      geoBtn.addEventListener('click', function () {
-        // Restore innerHTML (not textContent) so the pin icon survives
-        var original = geoBtn.innerHTML;
-        geoBtn.disabled = true;
-        geoBtn.textContent = 'Locating…';
-        navigator.geolocation.getCurrentPosition(
-          function (pos) {
-            var lat = pos.coords.latitude.toFixed(5);
-            var lng = pos.coords.longitude.toFixed(5);
-            pickupField.value = 'GPS: ' + lat + ', ' + lng +
-              ' (https://maps.google.com/?q=' + lat + ',' + lng + ')';
-            geoBtn.textContent = 'Location added ✓';
-            setTimeout(function () {
-              geoBtn.disabled = false;
-              geoBtn.innerHTML = original;
-            }, 2500);
-          },
-          function () {
-            geoBtn.disabled = false;
-            geoBtn.innerHTML = original;
-            showError('We couldn’t read your location — no problem. Type the nearest ' +
-                      'address, cross street, or highway exit instead.');
-          },
-          { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
-        );
-      });
-    }
-  }
+  var DISPATCH_TEL = '+16035082500';
+  var DISPATCH_EMAIL = 'northstartowingnh@gmail.com';
 
-  /* --- Conditional follow-up questions --- */
-  // A group can drive more than one panel — e.g. "Passengers?" opens a count
-  // field on Yes and a free-text field on Other.
-  function syncPanels(input, clearHidden) {
-    var panels = form.querySelectorAll('[data-conditional-for="' + input.name + '"]');
-    Array.prototype.forEach.call(panels, function (panel) {
-      var openOn = (panel.getAttribute('data-show-when') || '').split('|');
-      var isOpen = openOn.indexOf(input.value) !== -1;
-      panel.classList.toggle('is-open', isOpen);
-
-      if (!isOpen) {
-        panel.querySelectorAll('input, textarea, select').forEach(function (f) {
-          if (clearHidden) f.value = ''; // don't submit stale values
-          f.removeAttribute('required');
-        });
-      } else {
-        panel.querySelectorAll('[data-require-when-open]').forEach(function (f) {
-          f.setAttribute('required', '');
-        });
-      }
-    });
-  }
-
-  form.addEventListener('change', function (e) {
-    if (e.target.type === 'radio') syncPanels(e.target, true);
-  });
-
-  // Browsers restore radio state on back-navigation/reload without firing
-  // change events — re-sync the panels so restored answers stay visible.
-  function syncAllPanels() {
-    form.querySelectorAll('input[type="radio"]:checked').forEach(function (r) {
-      syncPanels(r, false); // keep restored values, just fix visibility
-    });
-  }
-  syncAllPanels();
-  window.addEventListener('pageshow', syncAllPanels);
-
-  /* --- Photo upload with previews --- */
-  var dropzone = document.getElementById('dropzone');
-  var fileInput = document.getElementById('photos');
-  var fileList = document.getElementById('file-list');
-  var MAX_FILES = 6;
-  var MAX_SIZE = 10 * 1024 * 1024; // 10 MB per file
-  var chosen = [];
-
-  function fmtSize(bytes) {
-    if (bytes < 1024) return bytes + ' B';
-    if (bytes < 1048576) return Math.round(bytes / 1024) + ' KB';
-    return (bytes / 1048576).toFixed(1) + ' MB';
-  }
-
-  function renderFiles() {
-    if (!fileList) return;
-    fileList.innerHTML = '';
-
-    chosen.forEach(function (file, i) {
-      var li = document.createElement('li');
-
-      var img = document.createElement('img');
-      img.alt = '';
-      img.src = URL.createObjectURL(file);
-      img.addEventListener('load', function () { URL.revokeObjectURL(img.src); });
-
-      var name = document.createElement('span');
-      name.className = 'name';
-      name.textContent = file.name;
-
-      var size = document.createElement('span');
-      size.className = 'size';
-      size.textContent = fmtSize(file.size);
-
-      var remove = document.createElement('button');
-      remove.type = 'button';
-      remove.setAttribute('aria-label', 'Remove ' + file.name);
-      remove.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
-      remove.addEventListener('click', function () {
-        chosen.splice(i, 1);
-        syncInput();
-        renderFiles();
-      });
-
-      li.appendChild(img);
-      li.appendChild(name);
-      li.appendChild(size);
-      li.appendChild(remove);
-      fileList.appendChild(li);
-    });
-  }
-
-  // Keep the real <input type="file"> in sync so a normal form POST carries the files
-  function syncInput() {
-    if (!fileInput || typeof DataTransfer === 'undefined') return;
-    var dt = new DataTransfer();
-    chosen.forEach(function (f) { dt.items.add(f); });
-    fileInput.files = dt.files;
-  }
-
-  function addFiles(list) {
-    Array.prototype.forEach.call(list, function (file) {
-      if (chosen.length >= MAX_FILES) return;
-      if (!file.type.startsWith('image/')) return;
-      if (file.size > MAX_SIZE) {
-        showError('"' + file.name + '" is larger than 10 MB and was skipped. Try a smaller photo.');
-        return;
-      }
-      var dupe = chosen.some(function (f) { return f.name === file.name && f.size === file.size; });
-      if (!dupe) chosen.push(file);
-    });
-    syncInput();
-    renderFiles();
-  }
-
-  if (dropzone && fileInput) {
-    dropzone.addEventListener('click', function () { fileInput.click(); });
-    dropzone.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); }
-    });
-
-    fileInput.addEventListener('change', function () { addFiles(fileInput.files); });
-
-    ['dragenter', 'dragover'].forEach(function (evt) {
-      dropzone.addEventListener(evt, function (e) {
-        e.preventDefault();
-        dropzone.classList.add('is-drag');
-      });
-    });
-    ['dragleave', 'drop'].forEach(function (evt) {
-      dropzone.addEventListener(evt, function (e) {
-        e.preventDefault();
-        dropzone.classList.remove('is-drag');
-      });
-    });
-    dropzone.addEventListener('drop', function (e) {
-      if (e.dataTransfer && e.dataTransfer.files) addFiles(e.dataTransfer.files);
-    });
-  }
-
-  /* --- Submission --- */
   var errorBox = document.getElementById('form-error');
-  var successBox = document.getElementById('form-success');
-  var submitBtn = document.getElementById('submit-btn');
+  var panel = document.getElementById('send-panel');
+  var preview = document.getElementById('send-preview');
+  var smsLink = document.getElementById('send-sms');
+  var emailLink = document.getElementById('send-email');
+  var copyBtn = document.getElementById('send-copy');
+  var editBtn = document.getElementById('send-edit');
 
   function showError(msg) {
     if (!errorBox) return;
@@ -515,48 +407,104 @@
     if (errorBox) errorBox.classList.remove('is-visible');
   }
 
+  function val(id) {
+    var el = document.getElementById(id);
+    return el ? el.value.trim() : '';
+  }
+
+  // Short labels, one per line — built to be readable at a glance on a phone
+  function buildMessage() {
+    var vehicle = [val('year'), val('make'), val('model')].filter(Boolean).join(' ');
+    var color = val('color');
+    if (vehicle && color) vehicle += ' (' + color + ')';
+
+    var rows = [
+      ['Name', val('name')],
+      ['Phone', val('phone')],
+      ['Service', val('service')],
+      ['Pickup', val('pickup')],
+      ['Destination', val('dropoff')],
+      ['Vehicle', vehicle],
+      ['Notes', val('notes')]
+    ];
+
+    var body = rows
+      .filter(function (r) { return r[1]; })
+      .map(function (r) { return r[0] + ': ' + r[1]; })
+      .join('\n');
+
+    return 'NORTHSTAR TOW REQUEST\n' + body;
+  }
+
+  function isIOS() {
+    return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
+
+  function openPanel(message) {
+    if (preview) preview.textContent = message;
+
+    // iOS wants sms:number&body=, most others sms:number?body=
+    if (smsLink) {
+      smsLink.href = 'sms:' + DISPATCH_TEL + (isIOS() ? '&' : '?') +
+        'body=' + encodeURIComponent(message);
+    }
+    if (emailLink) {
+      emailLink.href = 'mailto:' + DISPATCH_EMAIL +
+        '?subject=' + encodeURIComponent('Tow Request — ' + (val('name') || 'Website')) +
+        '&body=' + encodeURIComponent(message);
+    }
+
+    form.style.display = 'none';
+    panel.classList.add('is-visible');
+    panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     clearError();
 
     // Bot trap — real people never fill this in
-    if (form.querySelector('[name="_gotcha"]').value) return;
+    var trap = form.querySelector('[name="_gotcha"]');
+    if (trap && trap.value) return;
 
     if (!form.checkValidity()) {
       form.reportValidity();
       return;
     }
 
-    var endpoint = form.getAttribute('action');
-
-    // Not wired to a real inbox yet — say so plainly instead of pretending it sent.
-    if (!endpoint || endpoint.indexOf('REPLACE_WITH') !== -1) {
-      showError('This form is not connected to an inbox yet, so nothing was sent. ' +
-                'Please call us directly and we will get a truck moving.');
-      return;
-    }
-
-    var original = submitBtn.innerHTML;
-    submitBtn.disabled = true;
-    submitBtn.innerHTML = 'Sending…';
-
-    fetch(endpoint, {
-      method: 'POST',
-      body: new FormData(form),
-      headers: { Accept: 'application/json' }
-    })
-      .then(function (res) {
-        if (!res.ok) throw new Error('Request failed with status ' + res.status);
-        form.style.display = 'none';
-        if (successBox) {
-          successBox.classList.add('is-visible');
-          successBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-      })
-      .catch(function () {
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = original;
-        showError('Something went wrong sending your request. Please call us directly so we can help right away.');
-      });
+    openPanel(buildMessage());
   });
+
+  if (editBtn) {
+    editBtn.addEventListener('click', function () {
+      panel.classList.remove('is-visible');
+      form.style.display = '';
+      form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
+  if (copyBtn) {
+    copyBtn.addEventListener('click', function () {
+      var text = preview ? preview.textContent : buildMessage();
+      var done = function () {
+        var original = copyBtn.innerHTML;
+        copyBtn.textContent = 'Copied ✓';
+        setTimeout(function () { copyBtn.innerHTML = original; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () {
+          showError('Couldn’t copy automatically — select the details above and copy them manually.');
+        });
+      } else {
+        // Older browsers: select the preview so the visitor can copy it
+        var range = document.createRange();
+        range.selectNodeContents(preview);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        done();
+      }
+    });
+  }
 })();

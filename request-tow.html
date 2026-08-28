@@ -30,6 +30,7 @@
     <a class="header__logo" href="index.html" aria-label="NorthStar Towing home">
       <img src="assets/img/logo-white.png" alt="NorthStar Towing" width="200" height="46">
     </a>
+    <span class="header__flag"><img src="assets/img/flag-square.svg" alt="American flag" width="34" height="34"></span>
     <nav class="nav" id="site-nav" aria-label="Main">
       <a href="index.html">Home</a>
       <a href="services.html">Services</a>
@@ -45,7 +46,6 @@
         <span><small>24/7 Dispatch</small>(603) 508-2500</span>
       </a>
       <a class="btn btn--red" href="request-tow.html">Request a Tow</a>
-      <span class="header__flag" role="img" aria-label="American flag"><svg viewBox="0 0 40 26" aria-hidden="true"><defs><clipPath id="usflagclip"><rect width="40" height="26" rx="2"/></clipPath></defs><g clip-path="url(#usflagclip)"><rect width="40" height="26" fill="#fff"/><g fill="#C8102E"><rect y="0" width="40" height="2"/><rect y="4" width="40" height="2"/><rect y="8" width="40" height="2"/><rect y="12" width="40" height="2"/><rect y="16" width="40" height="2"/><rect y="20" width="40" height="2"/><rect y="24" width="40" height="2"/></g><rect width="17" height="14" fill="#16294D"/><g fill="#fff"><circle cx="3" cy="3" r="1"/><circle cx="8.5" cy="3" r="1"/><circle cx="14" cy="3" r="1"/><circle cx="5.75" cy="7" r="1"/><circle cx="11.25" cy="7" r="1"/><circle cx="3" cy="11" r="1"/><circle cx="8.5" cy="11" r="1"/><circle cx="14" cy="11" r="1"/></g></g><rect width="40" height="26" rx="2" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1"/></svg></span>
       <button class="hamburger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav"><span></span></button>
     </div>
   </div>
@@ -70,11 +70,11 @@
       filling out this form.
     </div>
 
+
     <div class="form-wrap">
       <div class="form-error" id="form-error" role="alert"></div>
 
-      <!-- action is a placeholder until a form endpoint is set up — see README.md -->
-      <form id="tow-form" action="REPLACE_WITH_FORM_ENDPOINT" method="POST" novalidate>
+      <form id="tow-form" novalidate>
 
         <!-- Honeypot: hidden from people, catches bots -->
         <div class="honeypot" aria-hidden="true">
@@ -82,191 +82,135 @@
         </div>
 
         <fieldset class="fieldset">
-          <legend><span class="num">1</span> Your Information</legend>
+          <legend><span class="num">1</span> How Can We Reach You</legend>
           <div class="field-grid">
             <div class="field">
-              <label for="first-name">First Name <span class="req">*</span></label>
-              <input type="text" id="first-name" name="First Name" autocomplete="given-name" placeholder="Jane" required>
-            </div>
-            <div class="field">
-              <label for="last-name">Last Name <span class="req">*</span></label>
-              <input type="text" id="last-name" name="Last Name" autocomplete="family-name" placeholder="Smith" required>
+              <label for="name">Your Name <span class="req">*</span></label>
+              <input type="text" id="name" name="Name" autocomplete="name" placeholder="First and last name" required>
             </div>
             <div class="field">
               <label for="phone">Phone Number <span class="req">*</span></label>
-              <input type="tel" id="phone" name="Phone" autocomplete="tel" inputmode="tel" placeholder="(603) 555-0123" required>
-              <span class="hint">This is how we'll reach you to confirm.</span>
-            </div>
-            <div class="field">
-              <label for="email">Email Address <span class="req">*</span></label>
-              <input type="email" id="email" name="Email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
+              <input type="tel" id="phone" name="Phone" autocomplete="tel" inputmode="tel" placeholder="Your mobile number" required>
+              <span class="hint">We'll call or text you right back to confirm.</span>
             </div>
           </div>
         </fieldset>
 
         <fieldset class="fieldset">
-          <legend><span class="num">2</span> Location</legend>
+          <legend><span class="num">2</span> What Do You Need?</legend>
+          <div class="field">
+            <label for="service">Type of Service <span class="req">*</span></label>
+            <select id="service" name="Service" required>
+              <option value="" disabled selected>Choose the service you need…</option>
+              <option>Towing — light duty (car, SUV, pickup, van)</option>
+              <option>Towing — medium duty (box truck, cargo van, work truck)</option>
+              <option>Roadside assistance</option>
+              <option>Flat tire change</option>
+              <option>Jump start</option>
+              <option>Lockout service</option>
+              <option>Winch-out / recovery (ditch, snow, mud)</option>
+              <option>Fuel delivery</option>
+              <option>Accident recovery</option>
+              <option>Junk vehicle removal</option>
+              <option>Not sure — please advise</option>
+            </select>
+          </div>
+        </fieldset>
+
+        <fieldset class="fieldset">
+          <legend><span class="num">3</span> Location</legend>
           <div class="field-grid">
             <div class="field field--full">
               <label for="pickup">Where is the vehicle now? <span class="req">*</span></label>
-              <input type="text" id="pickup" name="Pickup Location" placeholder="Street address, intersection, exit number, parking lot…" required>
-              <button class="geo-btn" type="button" id="use-location">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                Use my current location
-              </button>
-              <span class="hint">Nearest cross street or mile marker is fine if you don't have an exact address — or tap the button and we'll grab a GPS pin.</span>
+              <input type="text" id="pickup" name="Pickup" placeholder="Address, cross street, exit number or parking lot" required>
+              <span class="hint">Nearest cross street, mile marker or exit is fine if you don't have an exact address.</span>
             </div>
             <div class="field field--full">
-              <label for="dropoff">Where should we bring it? <span class="req">*</span></label>
-              <input type="text" id="dropoff" name="Drop-off Location" placeholder="Repair shop, dealership, home address…" required>
-              <span class="hint">Not sure yet? Put "undecided" and we'll talk it through.</span>
+              <label for="dropoff">Where should we bring it? <span class="hint" style="text-transform:none;letter-spacing:0;font-weight:400">(if applicable)</span></label>
+              <input type="text" id="dropoff" name="Destination" placeholder="Repair shop, dealership, home address — or leave blank">
             </div>
           </div>
         </fieldset>
 
         <fieldset class="fieldset">
-          <legend><span class="num">3</span> Vehicle</legend>
+          <legend><span class="num">4</span> Vehicle</legend>
           <div class="field-grid">
             <div class="field">
               <label for="year">Year <span class="req">*</span></label>
-              <input type="text" id="year" name="Vehicle Year" inputmode="numeric" placeholder="2018" required>
+              <input type="text" id="year" name="Year" inputmode="numeric" placeholder="2018" required>
             </div>
             <div class="field">
               <label for="make">Make <span class="req">*</span></label>
-              <input type="text" id="make" name="Vehicle Make" placeholder="Ford" required>
+              <input type="text" id="make" name="Make" placeholder="Ford" required>
             </div>
             <div class="field">
               <label for="model">Model <span class="req">*</span></label>
-              <input type="text" id="model" name="Vehicle Model" placeholder="F-150" required>
+              <input type="text" id="model" name="Model" placeholder="F-150" required>
             </div>
             <div class="field">
-              <label for="color">Color <span class="req">*</span></label>
-              <input type="text" id="color" name="Vehicle Color" placeholder="Silver" required>
+              <label for="color">Color</label>
+              <input type="text" id="color" name="Color" placeholder="Silver">
               <span class="hint">Helps our driver spot you.</span>
             </div>
           </div>
         </fieldset>
 
         <fieldset class="fieldset">
-          <legend><span class="num">4</span> A Few Quick Questions</legend>
-
-          <!-- Keys -->
-          <div class="radio-group" style="margin-bottom:26px">
-            <span class="radio-group__label" id="keys-label">Are the keys available? <span class="req">*</span></span>
-            <div class="radio-row" role="radiogroup" aria-labelledby="keys-label">
-              <label class="radio-pill"><input type="radio" name="Keys Available" value="Yes" required><span>Yes</span></label>
-              <label class="radio-pill"><input type="radio" name="Keys Available" value="No"><span>No</span></label>
-              <label class="radio-pill"><input type="radio" name="Keys Available" value="Other"><span>Other</span></label>
-            </div>
-            <div class="conditional" data-conditional-for="Keys Available" data-show-when="Other">
-              <div class="field">
-                <label for="keys-other">Tell us about the keys</label>
-                <input type="text" id="keys-other" name="Keys Details" placeholder="Locked inside, lost, with someone else…">
-              </div>
-            </div>
-          </div>
-
-          <!-- Ride -->
-          <div class="radio-group" style="margin-bottom:26px">
-            <span class="radio-group__label" id="ride-label">Do you need a ride? <span class="req">*</span></span>
-            <div class="radio-row" role="radiogroup" aria-labelledby="ride-label">
-              <label class="radio-pill"><input type="radio" name="Needs Ride" value="Yes" required><span>Yes</span></label>
-              <label class="radio-pill"><input type="radio" name="Needs Ride" value="No"><span>No</span></label>
-              <label class="radio-pill"><input type="radio" name="Needs Ride" value="Other"><span>Other</span></label>
-            </div>
-            <div class="conditional" data-conditional-for="Needs Ride" data-show-when="Other">
-              <div class="field">
-                <label for="ride-other">Tell us more</label>
-                <input type="text" id="ride-other" name="Ride Details" placeholder="Only if you can drop me at the shop…">
-              </div>
-            </div>
-          </div>
-
-          <!-- Passengers -->
-          <div class="radio-group" style="margin-bottom:26px">
-            <span class="radio-group__label" id="pax-label">Are there additional passengers? <span class="req">*</span></span>
-            <div class="radio-row" role="radiogroup" aria-labelledby="pax-label">
-              <label class="radio-pill"><input type="radio" name="Passengers" value="Yes" required><span>Yes</span></label>
-              <label class="radio-pill"><input type="radio" name="Passengers" value="No"><span>No</span></label>
-              <label class="radio-pill"><input type="radio" name="Passengers" value="Other"><span>Other</span></label>
-            </div>
-            <div class="conditional" data-conditional-for="Passengers" data-show-when="Yes">
-              <div class="field">
-                <label for="pax-count">How many additional passengers?</label>
-                <input type="number" id="pax-count" name="Passenger Count" min="1" max="12" inputmode="numeric" placeholder="2" data-require-when-open>
-                <span class="hint">Not counting yourself — it tells us how many seats the truck needs.</span>
-              </div>
-            </div>
-            <div class="conditional" data-conditional-for="Passengers" data-show-when="Other">
-              <div class="field">
-                <label for="pax-other">Tell us more</label>
-                <input type="text" id="pax-other" name="Passenger Details" placeholder="Two adults and a child seat, a dog…">
-              </div>
-            </div>
-          </div>
-
-          <!-- Waiting -->
-          <div class="radio-group">
-            <span class="radio-group__label" id="wait-label">Will you be waiting with the vehicle? <span class="req">*</span></span>
-            <div class="radio-row" role="radiogroup" aria-labelledby="wait-label">
-              <label class="radio-pill"><input type="radio" name="Waiting With Vehicle" value="Yes" required><span>Yes</span></label>
-              <label class="radio-pill"><input type="radio" name="Waiting With Vehicle" value="No"><span>No</span></label>
-              <label class="radio-pill"><input type="radio" name="Waiting With Vehicle" value="Other"><span>Other</span></label>
-            </div>
-            <div class="conditional" data-conditional-for="Waiting With Vehicle" data-show-when="Other">
-              <div class="field">
-                <label for="wait-other">Tell us more</label>
-                <input type="text" id="wait-other" name="Waiting Details" placeholder="I'll be nearby, keys under the mat…">
-              </div>
-            </div>
-          </div>
-        </fieldset>
-
-        <fieldset class="fieldset">
-          <legend><span class="num">5</span> Photos</legend>
-          <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Add photos of the vehicle">
-            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></svg>
-            <strong>Add photos of the vehicle</strong>
-            <small>Tap to choose, or drag images here — up to 6 photos, 10&nbsp;MB each</small>
-            <input type="file" id="photos" name="Photos" accept="image/*" multiple>
-          </div>
-          <ul class="file-list" id="file-list"></ul>
-          <p class="hint" style="margin-top:12px;color:var(--gray-400);font-size:.86rem">
-            Optional, but genuinely useful — a photo of how the vehicle is sitting tells us
-            what equipment to bring.
-          </p>
-        </fieldset>
-
-        <fieldset class="fieldset">
-          <legend><span class="num">6</span> Anything Else</legend>
+          <legend><span class="num">5</span> Anything Else We Should Know?</legend>
           <div class="field">
-            <label for="notes">Is there anything else we should know?</label>
-            <textarea id="notes" name="Additional Information" rows="5" placeholder="In a ditch, all four wheels locked, in a parking garage with low clearance, flat tire on the rear passenger side, accident damage…"></textarea>
+            <label for="notes">Notes &amp; special circumstances</label>
+            <textarea id="notes" name="Notes" rows="4" placeholder="In a ditch, all four wheels locked, low clearance, accident damage, parking garage, no spare…"></textarea>
             <span class="hint">The more detail, the better we can plan the job before we roll out.</span>
           </div>
         </fieldset>
 
         <div class="form-note">
-          <strong>Please note:</strong> submitting this form sends us your request — it does not
-          automatically dispatch a truck. A member of our team will contact you to confirm service
-          and availability.
+          <strong>How this works:</strong> tapping the button below opens your phone's messaging
+          app with all of your details already written out, addressed to our dispatch line.
+          Just hit send. Submitting does not automatically dispatch a truck — we'll contact you
+          to confirm service and availability.
         </div>
 
         <button class="btn btn--red btn--lg btn--block" type="submit" id="submit-btn">
-          Submit Tow Request
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Send My Tow Request
         </button>
       </form>
 
-      <div class="form-success" id="form-success" role="status" aria-live="polite">
-        <div class="form-success__icon">
-          <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+      <!-- Review &amp; send panel — appears after the form validates -->
+      <div class="send-panel" id="send-panel" role="region" aria-live="polite" aria-label="Send your request">
+        <div class="send-panel__head">
+          <div class="send-panel__icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+          </div>
+          <div>
+            <h2>Your Request Is Ready</h2>
+            <p>One tap to send it to dispatch at <strong>(603)&nbsp;508-2500</strong>.</p>
+          </div>
         </div>
-        <h2>Request Received</h2>
-        <p>Thank you. Your request has been sent to NorthStar Towing. A member of our team will contact you to confirm service and availability.</p>
-        <p style="font-size:.92rem">If you need us urgently, please call <a href="tel:+16035082500" style="color:var(--red-500);font-weight:700">(603) 508-2500</a>.</p>
-        <div class="btn-row btn-row--center" style="margin-top:24px">
-          <a class="btn btn--outline" href="index.html">Back to Home</a>
+
+        <pre class="send-panel__preview" id="send-preview"></pre>
+
+        <div class="send-panel__actions">
+          <a class="btn btn--red btn--lg" id="send-sms" href="#">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            Text It to Dispatch
+          </a>
+          <a class="btn btn--navy btn--lg" id="send-email" href="#">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+            Email It Instead
+          </a>
+          <button class="btn btn--outline btn--lg" type="button" id="send-copy">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy Details
+          </button>
         </div>
+
+        <p class="send-panel__foot">
+          In a hurry, or on a computer? Just call us —
+          <a href="tel:+16035082500">(603) 508-2500</a>, answered 24/7.
+          <button class="linkish" type="button" id="send-edit">Edit my details</button>
+        </p>
       </div>
     </div>
 
@@ -323,7 +267,7 @@
         <h3>24/7 Dispatch</h3>
         <ul class="footer__contact">
           <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.33 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg><a class="footer__phone" href="tel:+16035082500">(603) 508-2500</a></li>
-          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg><a href="mailto:dispatch@northstartowingnh.com">dispatch@northstartowingnh.com</a></li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg><a href="mailto:northstartowingnh@gmail.com">northstartowingnh@gmail.com</a></li>
           <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>Pelham, NH — serving NH, MA &amp; ME</span></li>
           <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>Open 24 hours a day, 7 days a week</span></li>
         </ul>

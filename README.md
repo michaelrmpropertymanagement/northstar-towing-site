@@ -21,8 +21,9 @@ safety guidance, or a service-area map. This site has all five, plus:
   IntersectionObserver, respects `prefers-reduced-motion`, stays visible if JS never
   loads, and a floating pause button (bottom-left) stops all looping animation
   (WCAG 2.2.2).
-- **"Use my current location"** on the tow form — grabs a GPS pin and a Google Maps
-  link into the pickup field, for people who don't know where they broke down.
+- **Text-to-dispatch tow form** — validates, formats the request into a short readable
+  message, and hands it to the visitor's own SMS app addressed to (603) 508-2500, with
+  email and copy-to-clipboard fallbacks. No backend, no API key, nothing to break.
 - **FAQ with schema markup** — seven honest answers to the questions stranded people
   actually ask, marked up as FAQPage JSON-LD for Google.
 - **"While You Wait" safety section** — genuinely useful, differentiating, and good SEO.
@@ -49,7 +50,7 @@ embedded maps.
 | File | Purpose |
 | --- | --- |
 | `index.html` | Homepage — animated hero, marquee, stats, services, how-it-works, reviews, service area, about teaser, safety tips, FAQ, contact |
-| `request-tow.html` | The full tow request form, with GPS location helper |
+| `request-tow.html` | Tow request form — texts the details straight to dispatch |
 | `services.html` | Each service with its own section + animated truck scene |
 | `service-area.html` | Regional coverage + map + highways, no giant town list |
 | `about.html` | Luke & Gianni, the story, values |
@@ -73,7 +74,7 @@ The real number, **(603) 508-2500**, is now live on every page: display text, `t
 and the JSON-LD `telephone` field. (The tow form's phone field shows `(603) 555-0123` as its
 example placeholder on purpose — that's the customer's own number field, not ours.)
 
-### 2. Email — `dispatch@northstartowingnh.com`
+### 2. ~~Email~~ — SET
 
 Not a real mailbox yet. Once the domain is purchased on Porkbun, set up their **free email
 forwarding** (Domain → Email Forwarding) so this address forwards to Luke's real inbox —
@@ -84,31 +85,20 @@ then the address on the site becomes real without changing anything.
 Currently point at `facebook.com` / `instagram.com` homepages. Search for
 `https://www.facebook.com/` and `https://www.instagram.com/` and swap in the real profile URLs.
 
-### 4. Reviews — **do not ship the placeholders**
+### 4. ~~Reviews~~ — RESOLVED
 
-The review text on `index.html` and `reviews.html` says "Placeholder" on purpose. I did not
-invent customer quotes, because publishing made-up testimonials for a real business is both
-misleading to customers and against Google's review policies.
+All fabricated review content has been removed. The homepage now runs a "What You Can Count
+On" trust band and the reviews page shows a "Customer Reviews Coming Soon" panel. Add real
+reviews to `reviews.html` as they come in — never invent them.
+### 5. ~~Tow request form~~ — WORKING (no backend)
 
-Replace them with genuine reviews as they come in. The homepage rotator cycles through however
-many `<blockquote class="review">` blocks you add; the reviews page is a normal card grid.
+Submitting builds a formatted message and opens the visitor''s messaging app addressed to
+**(603) 508-2500**, with "Email It Instead" (northstartowingnh@gmail.com) and "Copy Details"
+as fallbacks. The customer taps send in their own app — nothing is transmitted by the page.
 
-### 5. The tow request form is not connected yet
-
-`request-tow.html` has `action="REPLACE_WITH_FORM_ENDPOINT"`. Until that's a real URL, submitting
-shows an honest error telling the customer to call instead — it does **not** show a fake
-"we got it" message.
-
-To connect it, pick a form service and paste its endpoint into the `action` attribute:
-
-- **Formspree** (formspree.io) — free tier ~50 submissions/mo. File uploads need a paid plan.
-- **Web3Forms** (web3forms.com) — free, supports file uploads. Good fit here.
-- **Netlify Forms** — free if hosted on Netlify. Add `netlify` + `data-netlify="true"` to the
-  `<form>` tag instead of an action URL.
-
-The form already sends readable field names ("Pickup Location", "Vehicle Make"), so the email
-Luke receives will be legible without any extra config. A honeypot field blocks basic spam bots.
-
+If you later want submissions to arrive **automatically** without the customer tapping send,
+that needs a form backend (Web3Forms is free) plus an email-to-SMS forward. The current setup
+is deliberately dependency-free and works today.
 ### 6. ~~Service list~~ — CONFIRMED
 
 Luke confirmed: roadside assistance, **light and medium duty towing**, lockout service,
@@ -175,8 +165,7 @@ site stays fast on a phone with bad signal.
   `prefers-reduced-motion` fully respected, a pause button for looping animation, content
   visible even if JavaScript fails to load.
 - **Form UX** — conditional follow-up questions, drag-and-drop photo previews with per-file
-  removal, GPS location helper, client-side validation, honest confirmation wording that
-  doesn't promise a dispatch.
+  client-side validation, and honest wording that doesn't promise a dispatch.
 - **Performance** — no frameworks, no external JS, transform/opacity-only animation, one
   observer per concern, fonts preconnected. The whole site is a few hundred KB.
 

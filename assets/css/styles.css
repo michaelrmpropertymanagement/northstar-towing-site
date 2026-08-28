@@ -1077,6 +1077,13 @@ p { text-wrap: pretty; }
   animation: driveacross 16s linear infinite;
   will-change: transform;
 }
+/* Scroll-driven variant: JS owns the transform, so the loop is switched off
+   and the wheels turn from real distance travelled instead of a timer. */
+.road--scroll .road__truck { animation: none; }
+.road--scroll .road__truck .t-wheel {
+  animation: none;
+  transform-origin: center; transform-box: fill-box;
+}
 .photo-slot--scene .scene-truck { height: auto; aspect-ratio: 660 / 250; }
 @keyframes driveacross {
   from { transform: translateX(-300px); }
@@ -1263,19 +1270,14 @@ body.motion-paused .hero__badge .dot::after {
 .js .pagehero h1 { animation: rise .8s var(--ease-out-expo) .07s both; }
 .js .pagehero .wrap > p { animation: rise .8s var(--ease-out-expo) .16s both; }
 
-/* ---------- American flag in the header ---------- */
-.header__flag { flex: none; display: inline-flex; }
-.header__flag svg {
-  width: 34px; height: auto; display: block;
-  animation: flagwave 5s ease-in-out infinite;
-  transform-origin: left center;
+/* ---------- American flag in the header (square, static by request) ---------- */
+.header__flag { flex: none; display: inline-flex; align-items: center; }
+.header__flag img {
+  width: 34px; height: 34px; display: block;
+  border-radius: 5px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .28), 0 2px 6px rgba(0, 0, 0, .35);
 }
-@keyframes flagwave {
-  0%, 100% { transform: rotate(0deg) skewY(0deg); }
-  30%      { transform: rotate(1.3deg) skewY(1.7deg); }
-  70%      { transform: rotate(-0.9deg) skewY(-1.2deg); }
-}
-@media (max-width: 420px) { .header__flag svg { width: 28px; } }
+@media (max-width: 420px) { .header__flag img { width: 28px; height: 28px; } }
 
 /* ---------- Truck driver (sways gently, independent of the body bob) ---------- */
 .t-driver {
@@ -1320,6 +1322,141 @@ body.motion-paused .hero__badge .dot::after {
 @media (max-width: 1000px) { .town-list { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 720px)  { .town-list { grid-template-columns: repeat(2, 1fr); } }
 
+/* ---------- "Coming soon" panel (reviews) ---------- */
+.coming-soon {
+  text-align: center;
+  background: var(--gray-50);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-lg);
+  padding: 52px 40px;
+  box-shadow: var(--shadow-sm);
+}
+.coming-soon__mark {
+  width: 74px; height: 74px; border-radius: 50%; margin: 0 auto 22px;
+  background: linear-gradient(140deg, var(--navy-700), var(--navy-500));
+  color: #fff; display: grid; place-items: center;
+  box-shadow: 0 8px 22px rgba(22, 41, 77, .28);
+}
+.coming-soon h2 { margin-bottom: 16px; }
+.coming-soon .lede { max-width: 640px; margin-inline: auto; }
+@media (max-width: 700px) { .coming-soon { padding: 34px 22px; } }
+
+/* ---------- Pull-quote lead + pillar row (About) ---------- */
+.story-lead {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3.4vw, 2.3rem);
+  font-weight: 600; line-height: 1.28; color: var(--navy-700);
+  text-align: center; text-wrap: balance;
+  max-width: 760px; margin-inline: auto;
+  padding: 26px 30px;
+  border-top: 3px solid var(--red-500);
+  border-bottom: 3px solid var(--red-500);
+}
+.pillar-row {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+  margin-top: 46px;
+}
+.pillar {
+  text-align: center; padding: 30px 20px;
+  background: var(--gray-50);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-lg);
+  transition: transform .25s var(--ease), box-shadow .25s var(--ease), border-color .25s;
+}
+.pillar:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); border-color: #C3CCDA; }
+.pillar svg { color: var(--red-500); margin: 0 auto 14px; display: block; transition: transform .35s var(--ease-spring); }
+.pillar:hover svg { transform: scale(1.14) rotate(-6deg); }
+.pillar strong {
+  display: block; font-family: var(--font-display); font-size: 1.32rem;
+  text-transform: uppercase; letter-spacing: .04em; color: var(--navy-700); margin-bottom: 5px;
+}
+.pillar span { font-size: .92rem; color: var(--gray-600); }
+@media (max-width: 760px) { .pillar-row { grid-template-columns: 1fr; gap: 14px; } }
+@media (prefers-reduced-motion: reduce) {
+  .pillar:hover { transform: none; }
+  .pillar:hover svg { transform: none; }
+}
+
+/* ---------- Brand panel — designed stand-in where a photo isn't needed ---------- */
+.brand-panel {
+  position: relative; overflow: hidden;
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(700px 320px at 80% -20%, rgba(43, 74, 126, .65), transparent 62%),
+    linear-gradient(165deg, var(--navy-800), var(--navy-900));
+  box-shadow: var(--shadow-md);
+  padding: 46px 38px;
+  display: flex; flex-direction: column; justify-content: center;
+  min-height: 340px;
+}
+.brand-panel__logo {
+  width: min(230px, 70%); height: auto; margin-bottom: 30px;
+  filter: drop-shadow(0 4px 14px rgba(0,0,0,.35));
+}
+.brand-panel__pillars { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+.brand-panel__pillars li {
+  display: flex; align-items: center; gap: 14px;
+  color: #D6E0EF; font-size: 1rem; font-weight: 500;
+  padding: 13px 16px; border-radius: var(--radius);
+  background: rgba(255, 255, 255, .05);
+  border: 1px solid rgba(255, 255, 255, .12);
+  transition: transform .22s var(--ease), background-color .22s, border-color .22s;
+}
+.brand-panel__pillars li:hover {
+  transform: translateX(5px);
+  background: rgba(255, 255, 255, .09);
+  border-color: rgba(255, 255, 255, .22);
+}
+.brand-panel__pillars svg { color: var(--red-400); flex: none; }
+.brand-panel__pillars strong { color: #fff; font-weight: 700; }
+@media (max-width: 700px) {
+  .brand-panel { padding: 34px 24px; min-height: 0; }
+  .brand-panel__logo { margin-bottom: 24px; }
+}
+@media (prefers-reduced-motion: reduce) { .brand-panel__pillars li:hover { transform: none; } }
+
+/* ---------- Review & send panel (tow request) ---------- */
+.send-panel { display: none; }
+.send-panel.is-visible { display: block; animation: rise .5s var(--ease-out-expo) both; }
+.send-panel__head {
+  display: flex; align-items: center; gap: 18px; margin-bottom: 24px;
+}
+.send-panel__icon {
+  width: 58px; height: 58px; border-radius: 50%; flex: none;
+  background: linear-gradient(140deg, #1F9D55, #157F42); color: #fff;
+  display: grid; place-items: center;
+  box-shadow: 0 6px 18px rgba(21, 127, 66, .3);
+}
+.send-panel__head h2 { font-size: clamp(1.5rem, 3vw, 2rem); margin-bottom: 4px; }
+.send-panel__head p { color: var(--gray-600); font-size: .98rem; }
+
+.send-panel__preview {
+  background: var(--navy-900); color: #D6E0EF;
+  border-radius: var(--radius); padding: 20px 22px; margin-bottom: 24px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: .88rem; line-height: 1.75;
+  white-space: pre-wrap; word-break: break-word;
+  max-height: 320px; overflow-y: auto;
+  border-left: 4px solid var(--red-500);
+}
+.send-panel__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.send-panel__actions .btn:first-child { grid-column: 1 / -1; }
+.send-panel__foot {
+  margin-top: 22px; text-align: center;
+  font-size: .92rem; color: var(--gray-600);
+}
+.send-panel__foot a { color: var(--red-500); font-weight: 700; text-decoration: none; }
+.linkish {
+  background: none; border: 0; padding: 0; cursor: pointer;
+  color: var(--navy-600); font-weight: 600; text-decoration: underline;
+  font-size: .92rem;
+}
+.linkish:hover { color: var(--red-500); }
+@media (max-width: 560px) {
+  .send-panel__actions { grid-template-columns: 1fr; }
+  .send-panel__head { flex-direction: column; text-align: center; gap: 12px; }
+}
+
 /* ---------- Badge-style media box (24/7 emblem on the services page) ---------- */
 .svc__media--badge {
   background: linear-gradient(140deg, var(--gray-50), var(--gray-100));
@@ -1339,12 +1476,11 @@ body.motion-paused .hero__badge .dot::after {
 @media (max-width: 560px) { .values--3 { grid-template-columns: 1fr; } }
 
 /* ---------- Pause & reduced-motion coverage for layer 2 ---------- */
-body.motion-paused .header__flag svg,
 body.motion-paused .t-driver,
 body.motion-paused .plx { animation-play-state: paused !important; }
 
 @media (prefers-reduced-motion: reduce) {
-  .header__flag svg, .t-driver { animation: none !important; }
+  .t-driver { animation: none !important; }
   .js .pagehero .breadcrumb, .js .pagehero h1, .js .pagehero .wrap > p { animation: none; }
   .town-list li:hover, .state-list li:hover { transform: none; }
   .plx { transform: none !important; }
