@@ -37,7 +37,7 @@
   --shadow-md: 0 4px 12px rgba(11, 23, 48, .10), 0 12px 28px rgba(11, 23, 48, .10);
   --shadow-lg: 0 10px 30px rgba(11, 23, 48, .16), 0 30px 60px rgba(11, 23, 48, .14);
 
-  --header-h: 76px;
+  --header-h: 90px;
   --mobilebar-h: 68px;
 
   --ease: cubic-bezier(.16, .84, .44, 1);
@@ -208,19 +208,20 @@ p { text-wrap: pretty; }
   transition: box-shadow .3s var(--ease);
 }
 .header.is-scrolled { box-shadow: 0 10px 30px rgba(4, 10, 24, .45); }
-.header.is-scrolled { --hh: 62px; }
+.header.is-scrolled { --hh: 74px; }
 .header__inner {
   height: var(--hh);
   display: flex; align-items: center; gap: 18px;
   transition: height .3s var(--ease);
 }
 .header__logo { display: flex; align-items: center; flex: none; text-decoration: none; }
-.header__logo img { height: 46px; width: auto; }
+.header__logo img { height: 62px; width: auto; transition: height .3s var(--ease); }
+.header.is-scrolled .header__logo img { height: 50px; }
 
 .nav { margin-left: auto; display: flex; align-items: center; gap: 4px; }
 .nav a {
   font-size: .84rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
-  color: #C6D2E6; text-decoration: none; padding: 10px 10px; border-radius: 6px;
+  color: #C6D2E6; text-decoration: none; padding: 10px 7px; border-radius: 6px;
   transition: color .15s, background-color .15s;
   white-space: nowrap;
 }
@@ -806,6 +807,9 @@ p { text-wrap: pretty; }
   .hamburger { display: flex; }
   .header__actions .btn { display: none; }
   .header__phone small { display: none; }
+  /* The nav is position:fixed here, so it no longer pushes the actions over —
+     the cluster has to claim the free space itself. */
+  .header__actions { margin-left: auto; }
 
   .nav {
     position: fixed; top: var(--hh); left: 0; right: 0;
@@ -871,7 +875,7 @@ p { text-wrap: pretty; }
 }
 
 @media (max-width: 420px) {
-  .header__logo img { height: 38px; }
+  .header__logo img { height: 46px; }
   .header__phone span { display: none; }
   .mobilebar .btn { font-size: .85rem; letter-spacing: .02em; padding: 14px 6px; }
 }
@@ -1273,11 +1277,11 @@ body.motion-paused .hero__badge .dot::after {
 /* ---------- American flag in the header (square, static by request) ---------- */
 .header__flag { flex: none; display: inline-flex; align-items: center; }
 .header__flag img {
-  width: 34px; height: 34px; display: block;
-  border-radius: 5px;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, .28), 0 2px 6px rgba(0, 0, 0, .35);
+  width: 44px; height: 44px; display: block;
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .28), 0 2px 8px rgba(0, 0, 0, .4);
 }
-@media (max-width: 420px) { .header__flag img { width: 28px; height: 28px; } }
+@media (max-width: 420px) { .header__flag img { width: 34px; height: 34px; } }
 
 /* ---------- Truck driver (sways gently, independent of the body bob) ---------- */
 .t-driver {
