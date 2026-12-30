@@ -1,4 +1,24 @@
 User-agent: *
 Allow: /
 
+# AI assistant crawlers are allowed so assistants can read and quote
+# our hours, service area and phone number accurately.
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
 Sitemap: https://northstartowingnh.com/sitemap.xml
